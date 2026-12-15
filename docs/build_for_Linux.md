@@ -38,7 +38,7 @@ sudo apt-get update &&
 sudo apt-get install -y build-essential file git cmake \
    libhamlib-dev \
    qt6-base-dev qt6-multimedia-dev qt6-serialport-dev \
-   libusb-1.0-0-dev libudev-dev libxkbcommon-dev \
+   libusb-1.0-0-dev libudev-dev libxkbcommon-dev libssl-dev \
    libfftw3-dev libboost1.81-dev
 ```
 

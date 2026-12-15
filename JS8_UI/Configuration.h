@@ -86,6 +86,8 @@ class Configuration final : public QObject {
     QAudioDevice const &notification_audio_output_device() const;
 
     bool notifications_enabled() const;
+    /** Returns true when the operator wants all frames encrypted. */
+    bool message_encryption_enabled() const;
     QString notification_path(const QString &key) const;
     QString test_notification_path(const QString &key) const;
     Q_SIGNAL void test_notify(const QString &key);

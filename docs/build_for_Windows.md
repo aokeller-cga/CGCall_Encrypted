@@ -26,6 +26,7 @@ Windows 11
 ### Files, Directories and Libraries
 
 - Create a directory called `development` at `C:\development`
+- Install an OpenSSL 3 development package built for the same LLVM-MinGW toolchain as Qt. Add its installation prefix to `CMAKE_PREFIX_PATH` (or set `OPENSSL_ROOT_DIR`) so CMake can find `libcrypto` and the OpenSSL headers. The encryption proof of concept links against OpenSSL Crypto.
 - Download the Windows JS8Call-improved development library [here](https://github.com/JS8Call-improved/js8lib/releases/tag/lib%2F4.0) and unzip the library inside of the development folder. This will create a folder called `js8lib` which contains the necessary development libraries to build JS8Call.
 - Next we need to get the JS8Call-improved source code with git. This requires use of the Windows Command shell (installing the Windows PowerShell is recommended). Change to the `C:\development` folder and type `git clone https://github.com/JS8Call-improved/JS8Call-improved.git` This will create a folder called JS8Call-improved which contains the source code.
 

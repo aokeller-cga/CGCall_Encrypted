@@ -142,6 +142,7 @@
 #include "JS8_Main/FrequencyList.h"
 #include "JS8_Main/IARURegions.h"
 #include "JS8_Main/JS8MessageBox.h"
+#include "JS8_Main/MessageEncryption.h"
 #include "JS8_Main/MetaDataRegistry.h"
 #include "JS8_Main/Modes.h"
 #include "JS8_Main/StationList.h"
@@ -587,6 +588,8 @@ class Configuration::impl final : public QDialog {
     bool restart_notification_sound_output_device_;
 
     bool enable_notifications_;
+    bool message_encryption_enabled_ = true;
+    QString message_encryption_key_;
     QMap<QString, bool> notifications_enabled_;
     QMap<QString, QString> notifications_paths_;
 
@@ -819,6 +822,9 @@ QAudioDevice const &Configuration::notification_audio_output_device() const {
 }
 bool Configuration::notifications_enabled() const {
     return m_->enable_notifications_;
+}
+bool Configuration::message_encryption_enabled() const {
+    return m_->message_encryption_enabled_;
 }
 QString Configuration::notification_path(const QString &key) const {
     if (!m_->enable_notifications_) {
@@ -1823,6 +1829,8 @@ void Configuration::impl::initialize_models() {
         find_audio_devices();
     }
     ui_->auto_switch_bands_check_box->setChecked(auto_switch_bands_);
+    ui_->encryption_enabled_check_box->setChecked(message_encryption_enabled_);
+    ui_->encryption_key_line_edit->setText(message_encryption_key_);
     ui_->callsign_line_edit->setText(my_callsign_);
     ui_->grid_line_edit->setText(my_grid_.toUpper());
     ui_->callsign_aging_spin_box->setValue(callsign_aging_);
@@ -2138,6 +2146,10 @@ void Configuration::impl::read_settings() {
     setMinimumSize(800, 400);
 
     auto_switch_bands_ = settings_->value("AutoSwitchBands", false).toBool();
+    message_encryption_enabled_ =
+        settings_->value("MessageEncryptionEnabled", true).toBool();
+    MessageEncryption::configure(message_encryption_enabled_,
+                                 message_encryption_key_);
     my_callsign_ = settings_->value("MyCall", QString{}).toString();
     my_grid_ = settings_->value("MyGrid", QString{}).toString();
     my_groups_ = settings_->value("MyGroups", QStringList{}).toStringList();
@@ -2604,6 +2616,7 @@ void Configuration::impl::write_settings() {
     SettingsGroup g{settings_, "Configuration"};
 
     settings_->setValue("AutoSwitchBands", auto_switch_bands_);
+    settings_->setValue("MessageEncryptionEnabled", message_encryption_enabled_);
     settings_->setValue("MyCall", my_callsign_);
     settings_->setValue("MyGrid", my_grid_);
     settings_->setValue("MyGroups", my_groups_);
@@ -2958,6 +2971,16 @@ QStringList splitWords(QString callsString) {
 }
 
 bool Configuration::impl::validate() {
+    if (ui_->encryption_enabled_check_box->isChecked() &&
+        !ui_->encryption_key_line_edit->text().trimmed().isEmpty() &&
+        !MessageEncryption::parseKey(ui_->encryption_key_line_edit->text(),
+                                     nullptr)) {
+        JS8MessageBox::critical_message(
+            this, tr("AES-256 requires a 64-character hexadecimal key"));
+        ui_->configuration_tabs->setCurrentWidget(ui_->encryption_tab);
+        ui_->encryption_key_line_edit->setFocus();
+        return false;
+    }
     if (ui_->eot_line_edit->text().trimmed().left(2).isEmpty()) {
         JS8MessageBox::critical_message(
             this, tr("Please enter an end of transmission character"));
@@ -3166,6 +3189,13 @@ void Configuration::impl::accept() {
     if (temp_rig_params != rig_params_ && !open_rig()) {
         return; // not accepting
     }
+
+    message_encryption_enabled_ =
+        ui_->encryption_enabled_check_box->isChecked();
+    message_encryption_key_ =
+        ui_->encryption_key_line_edit->text().trimmed().toUpper();
+    MessageEncryption::configure(message_encryption_enabled_,
+                                 message_encryption_key_);
 
     QDialog::accept(); // do this before accessing custom
                        // models so that any changes in

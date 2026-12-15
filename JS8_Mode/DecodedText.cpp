@@ -5,6 +5,7 @@
 
 #include "DecodedText.h"
 #include "JS8_Include/commons.h"
+#include <JS8_Main/MessageEncryption.h>
 #include <JS8_Main/Varicode.h>
 
 #include <QStringBuilder>
@@ -397,7 +398,9 @@ QString DecodedText::weatherSummary(Varicode::WxFrame1 const &f1,
  * @param decoded
  */
 DecodedText::DecodedText(JS8::Event::Decoded const &decoded)
-    : DecodedText(QString::fromStdString(decoded.data), decoded.type,
+    : DecodedText(MessageEncryption::decryptFrame(
+                      QString::fromStdString(decoded.data), decoded.type),
+                  decoded.type,
                   decoded.mode, decoded.quality < QUALITY_THRESHOLD,
                   decoded.utc, decoded.frequency, decoded.snr, decoded.xdt) {}
 

@@ -7,6 +7,7 @@
 
 
 #include "mainwindow.h"
+#include "JS8_Main/MessageEncryption.h"
 #include "OpsDialog.h"
 #include "AckDialog.h"
 #include "WeatherDialog.h"
@@ -3186,6 +3187,17 @@ bool UI_Constructor::ensureCreateMessageReady(const QString &text) {
         return false;
     }
 
+    if (m_config.message_encryption_enabled() &&
+        !MessageEncryption::isActive()) {
+        on_stopTxButton_clicked();
+        JS8MessageBox::warning_message(
+            this, tr("Message Not Sent"),
+            tr("Encryption is on but no AES-256 key has been entered. "
+               "Enter the key under Settings > Encryption, or turn "
+               "encryption off, then send again."));
+        return false;
+    }
+
     if (!ensureKeyNotStuck(text)) {
         on_stopTxButton_clicked();
         JS8MessageBox::warning_message(
@@ -3393,7 +3405,9 @@ bool UI_Constructor::prepareNextMessageFrame() {
         bits |= Varicode::JS8CallLast;
     }
 
-    if (frame.isEmpty()) {
+    // never fall back to sending plaintext while encryption is switched on
+    if (frame.isEmpty() || (m_config.message_encryption_enabled() &&
+                            !MessageEncryption::isActive())) {
         m_nextFreeTextMsg.clear();
         updateTxButtonDisplay();
         return false;
@@ -3419,7 +3433,7 @@ bool UI_Constructor::prepareNextMessageFrame() {
                            m_txFrameCountSent == 1, false);
     }
 
-    m_nextFreeTextMsg = frame;
+    m_nextFreeTextMsg = MessageEncryption::encryptFrame(frame, bits);
     m_i3bit = bits;
 
     updateTxButtonDisplay();
