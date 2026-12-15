@@ -4334,7 +4334,7 @@ Click, SHIFT+Click and, CRTL+Click to select items</string>
        <item>
         <widget class="QLabel" name="encryption_info_label">
          <property name="text">
-          <string>Every frame you send, including free text and the OPS, ACK, weather and TEXT templates, is encrypted with AES-256 (FF1 format-preserving mode) so it still fits in one 72-bit frame. Nothing extra is sent: no marker, no IV, no hex. Received frames are decrypted with the same key. Enter the same 256-bit key at every station. The key is held in memory only and must be entered again after a restart; until it is, transmitting is blocked while encryption is on. Frames are not authenticated, and sending the identical frame twice produces the identical ciphertext.</string>
+          <string>AES-256 in FF1 format-preserving mode (NIST SP 800-38G). Each 72-bit frame is encrypted in place, so encrypted messages are the same size as plaintext. All stations must use the same 64-character hex key.</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
