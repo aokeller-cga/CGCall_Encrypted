@@ -4326,6 +4326,66 @@ Click, SHIFT+Click and, CRTL+Click to select items</string>
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="encryption_tab">
+      <attribute name="title">
+       <string>Encryption</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="encryption_layout">
+       <item>
+        <widget class="QLabel" name="encryption_info_label">
+         <property name="text">
+          <string>Every frame you send, including free text and the OPS, ACK, weather and TEXT templates, is encrypted with AES-256 (FF1 format-preserving mode) so it still fits in one 72-bit frame. Nothing extra is sent: no marker, no IV, no hex. Received frames are decrypted with the same key. Enter the same 256-bit key at every station. The key is held in memory only and must be entered again after a restart; until it is, transmitting is blocked while encryption is on. Frames are not authenticated, and sending the identical frame twice produces the identical ciphertext.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="encryption_enabled_check_box">
+         <property name="text">
+          <string>Encrypt and decrypt all frames (on by default)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="encryption_key_label">
+         <property name="text">
+          <string>AES-256 key (64 hexadecimal characters / 32 bytes):</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="encryption_key_line_edit">
+         <property name="echoMode">
+          <enum>QLineEdit::EchoMode::Password</enum>
+         </property>
+         <property name="maxLength">
+          <number>64</number>
+         </property>
+         <property name="placeholderText">
+          <string>Enter 64 hexadecimal characters</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="encryption_vertical_spacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Policy::Expanding</enum>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
     </widget>
    </item>
    <item>

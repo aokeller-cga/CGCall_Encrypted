@@ -20,6 +20,7 @@ Below are the required libraries and tested versions for a JS8Call-improved buil
 * fftw-3.3.10
 
 * boost_1_88_0
+* OpenSSL 3 (install with `brew install openssl@3`; pass `-DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"` to CMake)
 
 * Qt 6.12.0 - this one is non-trivial and is a monster. Failed builds are common and will likely discourage you from trying a JS8Call build. Recommendations below......
 
