@@ -13,6 +13,19 @@ $Dev = "C:\development"
 
 function Step($text) { Write-Host "`n=== $text ===" -ForegroundColor Cyan }
 
+New-Item -ItemType Directory -Force $Dev | Out-Null
+
+# Ninja: use winget's copy if PowerShell can see it, otherwise fetch it here.
+if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+    if (-not (Test-Path "$Dev\ninja\ninja.exe")) {
+        Write-Host "Ninja not on PATH, downloading it to $Dev\ninja"
+        curl.exe -L -o "$Dev\ninja-win.zip" "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip"
+        Expand-Archive "$Dev\ninja-win.zip" -DestinationPath "$Dev\ninja" -Force
+        Remove-Item "$Dev\ninja-win.zip"
+    }
+    $env:Path = "$Dev\ninja;$env:Path"
+}
+
 foreach ($tool in "git", "cmake", "ninja") {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
         throw "$tool not found. Run Part 1 (the winget command), then close and reopen PowerShell."
